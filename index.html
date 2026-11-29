@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090811">
+<title>NECRO CENTER — Sua biblioteca digital</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{
+ --bg:#090811;--panel:#12111d;--panel2:#191727;--line:#302b43;--text:#f6f3ff;--muted:#aaa4bd;
+ --purple:#a855f7;--pink:#ec4899;--cyan:#22d3ee;--good:#54e0ad;--shadow:0 22px 70px #0007;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font:15px/1.55 'DM Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 10% -10%,#48205c66,transparent 38%),radial-gradient(ellipse at 95% 10%,#123f4a55,transparent 34%),var(--bg)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.shell{width:min(1160px,calc(100% - 34px));margin:auto;padding:28px 0 60px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:#090811;font:800 27px 'Space Grotesk';background:linear-gradient(135deg,var(--purple),var(--pink) 58%,var(--cyan));box-shadow:0 0 35px #a855f744}
+h1{font:700 clamp(20px,4vw,27px) 'Space Grotesk';letter-spacing:1.2px;margin:0}
+.brand p{margin:1px 0 0;color:var(--muted);font-size:11px;letter-spacing:2px}
+.top-actions,.toolbar,.button-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);border-radius:12px;background:#1b1928;color:var(--text);padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;text-decoration:none;font-weight:600}
+.btn:hover{border-color:#9c58db;transform:translateY(-1px);filter:brightness(1.12)}
+.btn.primary{border:0;background:linear-gradient(110deg,#9333ea,#db2777);box-shadow:0 8px 24px #a855f733}
+.btn.subtle{background:transparent}
+.btn.danger{color:#ff9cae}
+.hero{position:relative;overflow:hidden;border:1px solid #67427a88;border-radius:24px;padding:clamp(22px,5vw,36px);background:linear-gradient(115deg,#281839ed,#171522ed 58%,#10242bed);box-shadow:var(--shadow);margin-bottom:20px}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;right:-65px;top:-105px;background:radial-gradient(circle,#d946ef44,transparent 68%);pointer-events:none}
+.eyebrow{font-size:11px;letter-spacing:2.2px;color:#d8a9ff;font-weight:800;text-transform:uppercase}
+.hero h2{font:700 clamp(24px,5vw,36px) 'Space Grotesk';line-height:1.12;margin:10px 0}
+.hero p{color:#c4bdd2;max-width:600px;margin:0}
+.hero-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:22px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{border:1px solid #ffffff18;background:#ffffff08;border-radius:13px;padding:9px 13px;min-width:95px}
+.stat strong{display:block;font:700 20px 'Space Grotesk'}
+.stat span{font-size:11px;color:var(--muted)}
+.notice{display:flex;align-items:flex-start;gap:10px;border:1px solid #5a4671;background:#211a30;border-radius:14px;padding:12px 14px;color:#d5c9e7;font-size:12px;margin-bottom:20px}
+.notice b{color:white}
+.toolbar{margin:18px 0 13px}
+.search-wrap{position:relative;flex:1;min-width:190px}
+.search-wrap span{position:absolute;left:14px;top:10px;color:#938ba8}
+input,select,textarea{width:100%;min-width:0;background:#0e0d16;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#a855f7;box-shadow:0 0 0 3px #a855f722}
+#search{padding-left:39px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 19px}
+.chip{border:1px solid var(--line);border-radius:99px;background:#12111d;color:var(--muted);padding:7px 13px;font-size:12px;font-weight:700;transition:.2s}
+.chip:hover,.chip.active{color:#fff;border-color:#a855f7;background:#4b2065}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 13px}
+.section-head h3{font:700 17px 'Space Grotesk';margin:0}
+.section-head span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:13px}
+.card{position:relative;min-width:0;border:1px solid var(--line);border-radius:17px;padding:16px;background:linear-gradient(145deg,#191725,#11101a);transition:.22s;animation:rise .35s both}
+.card:hover{transform:translateY(-3px);border-color:#765095;box-shadow:0 14px 35px #0005}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card h4{font-size:15px;line-height:1.35;margin:0 0 7px;overflow-wrap:anywhere}
+.card p{font-size:12px;color:var(--muted);margin:0 0 15px;overflow-wrap:anywhere;min-height:18px}
+.tag{font-size:10px;color:#e9c7ff;background:#3b2050;padding:5px 8px;border-radius:99px;white-space:nowrap}
+.card-url{display:block;color:#9e8ab9;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:-5px 0 13px}
+.card-actions{display:flex;gap:7px}
+.card-actions .btn{padding:8px 10px;font-size:12px}
+.card-actions .open{flex:1}
+.icon-btn{width:35px;padding:0}
+.empty{grid-column:1/-1;text-align:center;padding:48px 18px;border:1px dashed #403750;border-radius:18px;color:var(--muted);background:#ffffff04}
+.empty .big{font-size:34px;margin-bottom:7px}
+footer{text-align:center;color:#777187;font-size:11px;margin-top:34px}
+dialog{width:min(470px,calc(100% - 26px));border:1px solid #62417a;border-radius:20px;background:#171522;color:var(--text);padding:22px;box-shadow:0 25px 90px #000c}
+dialog::backdrop{background:#030208c9;backdrop-filter:blur(5px)}
+dialog h2{font:700 21px 'Space Grotesk';margin:0 0 17px}
+form{display:grid;gap:12px}
+label{display:grid;gap:6px;color:#c5bdd4;font-size:12px;font-weight:600}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+.status{min-height:18px;color:var(--muted);font-size:12px;margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#211a30;border:1px solid #8055a1;color:#fff;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);transition:.25s;z-index:20;font-size:13px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.file-input{display:none}
+@media(max-width:650px){.shell{width:calc(100% - 24px);padding-top:18px}.topbar{align-items:flex-start}.top-actions{justify-content:flex-end}.top-actions .btn{padding:9px 10px;font-size:12px}.logo{width:42px;height:42px}.hero{border-radius:19px}.hero-bottom{align-items:flex-start}.stats{width:100%}.stat{flex:1}.toolbar .btn{flex:1}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <header class="topbar">
+  <div class="brand"><div class="logo">N</div><div><h1>NECRO CENTER</h1><p>SUA BIBLIOTECA DIGITAL</p></div></div>
+  <div class="top-actions">
+   <button class="btn subtle" id="importBtn">↥ Importar</button>
+   <button class="btn primary" id="exportBtn">↧ Exportar links</button>
+   <input class="file-input" id="fileInput" type="file" accept=".json,application/json">
+  </div>
+ </header>
+
+ <section class="hero">
+  <div class="eyebrow">✦ Seu espaço. Seus links.</div>
+  <h2>Tudo o que você salva,<br>em um só lugar.</h2>
+  <p>Organize jogos, emuladores, programas e sites úteis em uma biblioteca simples, bonita e sempre à mão.</p>
+  <div class="hero-bottom">
+   <div class="stats">
+    <div class="stat"><strong id="totalCount">0</strong><span>LINKS SALVOS</span></div>
+    <div class="stat"><strong id="categoryCount">0</strong><span>CATEGORIAS</span></div>
+   </div>
+   <button class="btn primary" id="addBtn">＋ Adicionar link</button>
+  </div>
+ </section>
+
+ <div class="notice"><span>☁</span><div><b>Seus dados ficam neste navegador.</b> Para levar sua biblioteca a outro celular ou computador, use <b>Exportar links</b> e depois <b>Importar</b> no outro dispositivo.</div></div>
+
+ <div class="toolbar">
+  <div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Pesquisar por nome, categoria ou link..."></div>
+  <button class="btn" id="sortBtn">↕ A–Z</button>
+ </div>
+ <nav class="filters" id="filters"></nav>
+ <div class="section-head"><h3>Minha biblioteca</h3><span id="shownCount">0 itens</span></div>
+ <section class="grid" id="items"></section>
+ <footer>NECRO CENTER <span>·</span> FEITO PARA ORGANIZAR O QUE IMPORTA</footer>
+</div>
+
+<dialog id="editDialog">
+ <h2 id="dialogTitle">Adicionar link</h2>
+ <form id="editForm">
+  <label>Nome do item<input id="linkName" maxlength="80" required placeholder="Ex.: GTA San Andreas"></label>
+  <label>Endereço do link<input id="linkUrl" type="url" required placeholder="https://..."></label>
+  <label>Categoria<select id="linkCategory"><option>Jogos para PC</option><option>Emuladores</option><option>Programas</option><option>Sites úteis</option><option>Downloads</option><option>Outros</option></select></label>
+  <label>Descrição <input id="linkDescription" maxlength="180" placeholder="Uma descrição rápida (opcional)"></label>
+  <div class="form-actions"><button type="button" class="btn" id="cancelBtn">Cancelar</button><button class="btn primary" type="submit">Salvar link</button></div>
+ </form>
+ <p class="status" id="formStatus"></p>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "necro_center_links_v2";
+let links = [];
+let activeCategory = "Todos";
+let editingId = null;
+let ascending = true;
+const $ = id => document.getElementById(id);
+const makeId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+
+function toast(message){
+ const el=$("toast"); el.textContent=message; el.classList.add("show");
+ clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2600);
+}
+function save(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(links));}
+ catch(e){toast("Não foi possível salvar neste navegador.");}
+}
+function normalizeLink(x){
+ if(!x || typeof x!=="object") return null;
+ const name=String(x.name ?? x.title ?? "").trim();
+ const url=String(x.url ?? x.link ?? "").trim();
+ if(!name || !/^https?:\/\//i.test(url)) return null;
+ return {id:String(x.id || makeId()),name,url,category:String(x.category || "Outros"),description:String(x.description || x.desc || "")};
+}
+function load(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+  links=Array.isArray(raw)?raw.map(normalizeLink).filter(Boolean):[];
+ }catch{links=[];}
+ render();
+}
+function render(){
+ const categories=["Todos",...new Set(links.map(x=>x.category).filter(Boolean))];
+ if(!categories.includes(activeCategory)) activeCategory="Todos";
+ $("filters").innerHTML=categories.map(c=>`<button class="chip ${c===activeCategory?"active":""}" data-category="${escapeHTML(c)}">${escapeHTML(c)}</button>`).join("");
+ document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.category;render();});
+ const q=$("search").value.trim().toLowerCase();
+ let shown=links.filter(x=>(activeCategory==="Todos"||x.category===activeCategory)&&[x.name,x.url,x.description,x.category].join(" ").toLowerCase().includes(q));
+ shown.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR")*(ascending?1:-1));
+ $("totalCount").textContent=links.length;
+ $("categoryCount").textContent=new Set(links.map(x=>x.category)).size;
+ $("shownCount").textContent=`${shown.length} ${shown.length===1?"item":"itens"}`;
+ $("items").innerHTML=shown.length?shown.map((x,i)=>`
+  <article class="card" style="animation-delay:${Math.min(i,12)*35}ms">
+   <div class="card-top"><h4>${escapeHTML(x.name)}</h4><span class="tag">${escapeHTML(x.category)}</span></div>
+   <p>${escapeHTML(x.description || "Sem descrição adicionada.")}</p>
+   <span class="card-url">${escapeHTML(x.url)}</span>
+   <div class="card-actions">
+    <a class="btn primary open" href="${escapeHTML(x.url)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a>
+    <button class="btn icon-btn" title="Editar" data-edit="${escapeHTML(x.id)}">✎</button>
+    <button class="btn icon-btn danger" title="Excluir" data-delete="${escapeHTML(x.id)}">×</button>
+   </div>
+  </article>`).join(""):`<div class="empty"><div class="big">${links.length?"⌕":"✧"}</div><b>${links.length?"Nenhum resultado encontrado":"Sua biblioteca está vazia"}</b><div style="font-size:12px;margin-top:5px">${links.length?"Tente outra pesquisa ou categoria.":"Adicione seu primeiro link ou importe uma biblioteca existente."}</div></div>`;
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEditor(links.find(x=>x.id===b.dataset.edit)));
+ document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteLink(b.dataset.delete));
+}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function openEditor(item=null){
+ editingId=item?.id||null;
+ $("dialogTitle").textContent=item?"Editar link":"Adicionar link";
+ $("linkName").value=item?.name||"";
+ $("linkUrl").value=item?.url||"";
+ $("linkCategory").value=item?.category||"Jogos para PC";
+ $("linkDescription").value=item?.description||"";
+ $("formStatus").textContent="";
+ $("editDialog").showModal();
+}
+function deleteLink(id){
+ const item=links.find(x=>x.id===id);
+ if(!item||!confirm(`Excluir "${item.name}" da biblioteca?`))return;
+ links=links.filter(x=>x.id!==id);save();render();toast("Link excluído.");
+}
+$("addBtn").onclick=()=>openEditor();
+$("cancelBtn").onclick=()=>$("editDialog").close();
+$("editForm").onsubmit=e=>{
+ e.preventDefault();
+ const url=$("linkUrl").value.trim();
+ if(!/^https?:\/\//i.test(url)){ $("formStatus").textContent="O link precisa começar com http:// ou https://";return; }
+ const item={id:editingId||makeId(),name:$("linkName").value.trim(),url,category:$("linkCategory").value,description:$("linkDescription").value.trim()};
+ if(editingId) links=links.map(x=>x.id===editingId?item:x); else links.unshift(item);
+ save();$("editDialog").close();render();toast(editingId?"Link atualizado!":"Link adicionado!");
+};
+$("search").oninput=render;
+$("sortBtn").onclick=()=>{ascending=!ascending;$("sortBtn").textContent=ascending?"↕ A–Z":"↕ Z–A";render();};
+
+$("exportBtn").onclick=()=>{
+ const data={app:"NECRO CENTER",version:2,exportedAt:new Date().toISOString(),links};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");
+ a.href=url;a.download="necro-center-links.json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ toast(`${links.length} links exportados!`);
+};
+$("importBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  const incoming=Array.isArray(data)?data:data.links;
+  if(!Array.isArray(incoming))throw new Error("Formato inválido");
+  const clean=incoming.map(normalizeLink).filter(Boolean);
+  if(!clean.length && incoming.length)throw new Error("Nenhum link válido encontrado");
+  const map=new Map(links.map(x=>[x.url,x]));
+  clean.forEach(x=>map.set(x.url,x));
+  const before=links.length;links=[...map.values()];save();render();
+  toast(`${links.length-before>0?links.length-before:clean.length} links importados/atualizados!`);
+ }catch(err){alert("Não foi possível importar esse arquivo. Selecione um JSON exportado pelo NECRO CENTER.");}
+ e.target.value="";
+};
+load();
+</script>
+</body>
+</html>
