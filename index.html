@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101116">
+<title>Minha Central</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b24;--panel2:#20232e;--line:#303442;--text:#f4f5f8;--muted:#a5a9b8;--accent:#9b8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#202039 0,#101116 48%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(940px,calc(100% - 32px));margin:42px auto 70px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#a99cff,#6655d9);display:grid;place-items:center;font-size:22px}
+h1{font-size:25px;margin:0;letter-spacing:-.7px}header p{margin:3px 0 0;color:var(--muted);font-size:13px}
+button,.button{border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);padding:10px 14px;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#100d20;font-weight:700}
+button:hover,.button:hover{filter:brightness(1.13)}
+.hero{background:linear-gradient(120deg,#24233b,#191b24);border:1px solid #393650;border-radius:20px;padding:24px;margin-bottom:20px}
+.hero h2{font-size:21px;margin:0 0 5px}.hero p{color:var(--muted);margin:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+input,select{background:#12141b;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font:inherit;min-width:0}
+#search{flex:1;min-width:180px}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.chip{padding:7px 12px;border-radius:999px;font-size:13px;color:var(--muted)}
+.chip.active{background:#39335f;border-color:#6655d9;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:13px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}
+.item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item h3{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}
+.item p{color:var(--muted);font-size:13px;margin:0 0 14px;overflow-wrap:anywhere}
+.tag{font-size:11px;color:#c6bcff;background:#302b4b;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.actions{display:flex;gap:8px}.actions a{flex:1}.actions button{padding:8px 10px}
+.empty{border:1px dashed var(--line);border-radius:15px;padding:34px;text-align:center;color:var(--muted);grid-column:1/-1}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:17px;padding:22px;width:min(440px,calc(100% - 28px))}
+dialog::backdrop{background:#000a}dialog h2{margin:0 0 16px}
+form{display:grid;gap:11px}label{font-size:13px;color:var(--muted);display:grid;gap:5px}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+.note{font-size:12px;color:var(--muted);margin-top:22px}
+@media(max-width:560px){main{margin-top:25px}header{align-items:flex-start}header .primary{padding:9px 11px}.hero{padding:19px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><div class="logo">↗</div><div><h1>Minha Central</h1><p>Seus downloads, todos em um só lugar.</p></div></div>
+ <button class="primary" id="addBtn">＋ Adicionar link</button>
+</header>
+<section class="hero"><h2>Biblioteca de links</h2><p>Salve seus links favoritos, organize por categoria e abra quando quiser.</p></section>
+<div class="toolbar"><input id="search" type="search" placeholder="Pesquisar downloads..."><button id="exportBtn">Exportar lista</button><button id="importBtn">Importar</button><input id="importFile" type="file" accept="application/json" hidden></div>
+<nav class="categories" id="categories"></nav>
+<section class="grid" id="items"></section>
+<p class="note">Seus links ficam salvos neste navegador. Use “Exportar lista” para fazer uma cópia de segurança ou levar sua lista para outro dispositivo.</p>
+</main>
+<dialog id="editor">
+ <h2 id="dialogTitle">Adicionar link</h2>
+ <form id="linkForm">
+  <label>Nome<input id="name" required maxlength="70" placeholder="Ex.: Instalador do programa"></label>
+  <label>Endereço do link<input id="url" type="url" required placeholder="https://..."></label>
+  <label>Categoria<select id="category"><option>Jogos para PC</option><option>Emuladores</option><option>Programas</option><option>Sites úteis</option><option>Outros</option></select></label>
+  <label>Descrição (opcional)<input id="description" maxlength="120" placeholder="Uma observação curta"></label>
+  <div class="form-actions"><button type="button" id="cancelBtn">Cancelar</button><button class="primary" type="submit">Salvar link</button></div>
+ </form>
+</dialog>
+<script>
+const KEY='minha-central-links-v1';
+let links=JSON.parse(localStorage.getItem(KEY)||'[]'), filter='Todos', editing=null;
+const $=id=>document.getElementById(id);
+const categories=['Todos','Jogos para PC','Emuladores','Programas','Sites úteis','Outros'];
+function save(){localStorage.setItem(KEY,JSON.stringify(links));render()}
+function render(){
+ const cats=[...new Set([...categories,...links.map(x=>x.category)])];
+ $('categories').innerHTML=cats.map(c=>`<button class="chip ${filter===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+ document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{filter=b.dataset.cat;render()});
+ const q=$('search').value.toLowerCase();
+ const shown=links.filter(x=>(filter==='Todos'||x.category===filter)&&[x.name,x.url,x.description,x.category].join(' ').toLowerCase().includes(q));
+ $('items').innerHTML=shown.length?shown.map(x=>`<article class="item"><div class="item-top"><div><h3>${esc(x.name)}</h3><p>${esc(x.description||x.url)}</p></div><span class="tag">${esc(x.category)}</span></div><div class="actions"><a class="button" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a><button data-edit="${x.id}" aria-label="Editar">✎</button><button data-delete="${x.id}" aria-label="Excluir">×</button></div></article>`).join(''):'<div class="empty">Nenhum link por aqui ainda.<br>Toque em <b>Adicionar link</b> para começar.</div>';
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Excluir este link?')){links=links.filter(x=>x.id!==b.dataset.delete);save()}});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openEditor(x){editing=x?.id||null;$('dialogTitle').textContent=x?'Editar link':'Adicionar link';$('name').value=x?.name||'';$('url').value=x?.url||'';$('category').value=x?.category||'Jogos para PC';$('description').value=x?.description||'';$('editor').showModal()}
+function edit(id){openEditor(links.find(x=>x.id===id))}
+$('addBtn').onclick=()=>openEditor();$('cancelBtn').onclick=()=>$('editor').close();
+$('linkForm').onsubmit=e=>{e.preventDefault();let url=$('url').value.trim();if(!/^https?:\/\//i.test(url)){alert('Use um endereço começando com https:// ou http://');return}const item={id:editing||crypto.randomUUID(),name:$('name').value.trim(),url,category:$('category').value,description:$('description').value.trim()};if(editing)links=links.map(x=>x.id===editing?item:x);else links.unshift(item);save();$('editor').close()};
+$('search').oninput=render;
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(links,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='minha-central-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(x=>x.name&&x.url&&x.category))throw Error();links=[...data,...links];save();alert('Lista importada!')}catch{alert('Não foi possível importar esse arquivo.')}e.target.value=''};
+render();
+</script>
+</body></html>
