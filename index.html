@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090f"><title>NECRO CENTER</title>
+<style>
+:root{color-scheme:dark;--bg:#09090f;--panel:#13131d;--panel2:#1c1b29;--line:#302b43;--text:#f5f2ff;--muted:#aaa4bd;--purple:#a855f7;--pink:#ec4899;--cyan:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#382052 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(1000px,calc(100% - 30px));margin:30px auto 70px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:47px;height:47px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--pink),var(--cyan));display:grid;place-items:center;color:#09090f;font-size:25px;font-weight:900;box-shadow:0 0 25px #a855f755}
+h1{font-size:clamp(21px,5vw,29px);letter-spacing:1.5px;margin:0;font-weight:900}.sub{font-size:12px;color:var(--muted);margin:2px 0 0}
+button,.btn{border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);padding:10px 13px;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:hover,.btn:hover{border-color:var(--purple);filter:brightness(1.1)}.primary{background:linear-gradient(110deg,#9333ea,#db2777);border:0;color:white;font-weight:750}
+.hero{border:1px solid #55356c;background:linear-gradient(120deg,#241632,#171522 65%,#10232a);border-radius:19px;padding:23px;margin-bottom:18px;box-shadow:0 8px 35px #0005}
+.hero h2{margin:0 0 5px;font-size:21px}.hero p{margin:0;color:var(--muted)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+input,select{background:#0d0d15;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font:inherit;width:100%;min-width:0}
+#search{flex:1;min-width:170px}.categories{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 18px}
+.chip{border-radius:999px;padding:7px 12px;color:var(--muted);font-size:13px}.chip.active{background:#4c1d65;border-color:#a855f7;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:13px}
+.item{background:linear-gradient(145deg,#171622,#11111a);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0;box-shadow:0 5px 18px #0003}
+.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.item h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}.item p{font-size:13px;color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere}
+.tag{font-size:11px;color:#e9c7ff;background:#3b2050;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.actions{display:flex;gap:7px}.actions a{flex:1}.actions button{padding:8px 10px}
+.empty{border:1px dashed var(--line);border-radius:15px;padding:35px;text-align:center;color:var(--muted);grid-column:1/-1}
+dialog{background:#171522;color:var(--text);border:1px solid #55356c;border-radius:17px;padding:21px;width:min(440px,calc(100% - 26px));box-shadow:0 20px 80px #000b}dialog::backdrop{background:#000b}
+dialog h2{margin:0 0 15px}form{display:grid;gap:11px}label{font-size:13px;color:var(--muted);display:grid;gap:5px}.formactions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+.status{font-size:12px;color:var(--muted);min-height:18px;margin-top:12px}.adminbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}
+footer{margin-top:25px;color:#777187;font-size:11px;text-align:center}
+@media(max-width:520px){main{margin-top:20px}header{align-items:flex-start}.brand{gap:9px}.logo{width:40px;height:40px}.adminbar{justify-content:flex-end}}
+</style></head>
+<body><main>
+<header><div class="brand"><div class="logo">N</div><div><h1>NECRO CENTER</h1><p class="sub">SUA CENTRAL DE DOWNLOADS</p></div></div><div class="adminbar"><button id="loginBtn">♙ Administrador</button><button id="logoutBtn" class="hidden">Sair</button><button id="addBtn" class="primary hidden">＋ Adicionar</button></div></header>
+<section class="hero"><h2>Biblioteca digital</h2><p>Seus jogos, emuladores, programas e links organizados em um só lugar.</p></section>
+<div class="toolbar"><input id="search" type="search" placeholder="Pesquisar na central..."><button id="refreshBtn">↻ Atualizar</button></div>
+<nav class="categories" id="categories"></nav><section class="grid" id="items"><div class="empty">Carregando biblioteca...</div></section>
+<div class="status" id="status"></div><footer>NECRO CENTER · Biblioteca pessoal</footer>
+</main>
+<dialog id="loginDialog"><h2>Acesso administrativo</h2><form id="loginForm"><label>Usuário<input id="adminUser" autocomplete="username" required></label><label>Senha<input id="adminPass" type="password" autocomplete="current-password" required></label><div class="formactions"><button type="button" id="cancelLogin">Cancelar</button><button class="primary">Entrar</button></div></form><p class="status" id="loginStatus"></p></dialog>
+<dialog id="editDialog"><h2 id="editTitle">Adicionar link</h2><form id="editForm"><label>Nome<input id="linkName" maxlength="70" required placeholder="Ex.: Nome do jogo"></label><label>URL<input id="linkUrl" type="url" required placeholder="https://..."></label><label>Categoria<select id="linkCategory"><option>Jogos para PC</option><option>Emuladores</option><option>Programas</option><option>Sites úteis</option><option>Outros</option></select></label><label>Descrição<input id="linkDescription" maxlength="140" placeholder="Descrição opcional"></label><div class="formactions"><button type="button" id="cancelEdit">Cancelar</button><button class="primary">Salvar</button></div></form><p class="status" id="editStatus"></p></dialog>
+<script>
+/* Configure com a URL do seu projeto Supabase antes de publicar. */
+const SUPABASE_URL = "https://vqewjvnxkkotukzxzpfk.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_6_jtQjlga61Ap23vXCikPQ_zZOHRX4s";
+const ENDPOINT = SUPABASE_URL.replace(/\/$/,"") + "/functions/v1/necro-center";
+let links=[], category="Todos", credentials=null, editingId=null;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function setStatus(s){$("status").textContent=s}
+function configured(){return SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("COLOQUE_AQUI")}
+async function api(payload={}, auth=false, suppliedCredentials=null){
+ if(!configured() || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes("COLOQUE_AQUI"))throw Error("O site ainda precisa ser conectado ao seu projeto Supabase.");
+ const headers={"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY};
+ const c=suppliedCredentials||credentials;
+ if(auth&&c){headers["x-admin-user"]=c.username;headers["x-admin-pass"]=c.password}
+ const res=await fetch(ENDPOINT,{method:"POST",headers,body:JSON.stringify(payload)});
+ const data=await res.json().catch(()=>({error:"Resposta inválida do servidor"}));
+ if(!res.ok)throw Error(data.error||"Não foi possível concluir a operação.");
+ return data;
+}
+async function load(){
+ $("items").innerHTML='<div class="empty">Carregando biblioteca...</div>';
+ try{const data=await api({action:"list"});links=data.links||[];render();setStatus("Biblioteca sincronizada com a nuvem.");}
+ catch(e){$("items").innerHTML='<div class="empty">A conexão com o banco ainda não foi configurada.<br>Consulte o arquivo LEIA-ME incluído no pacote do site.</div>';setStatus(e.message)}
+}
+function render(){
+ const cats=["Todos",...new Set(links.map(x=>x.category).filter(Boolean))];
+ if(!cats.includes(category))category="Todos";
+ $("categories").innerHTML=cats.map(c=>`<button class="chip ${category===c?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+ document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=b.dataset.cat;render()});
+ const q=$("search").value.toLowerCase();
+ const shown=links.filter(x=>(category==="Todos"||x.category===category)&&[x.name,x.url,x.description,x.category].join(" ").toLowerCase().includes(q));
+ $("items").innerHTML=shown.length?shown.map(x=>`<article class="item"><div class="itemtop"><div><h3>${esc(x.name)}</h3><p>${esc(x.description||x.url)}</p></div><span class="tag">${esc(x.category)}</span></div><div class="actions"><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a>${credentials?`<button data-edit="${esc(x.id)}">✎</button><button data-del="${esc(x.id)}">×</button>`:""}</div></article>`).join(""):'<div class="empty">Nenhum link encontrado.</div>';
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(links.find(x=>x.id===b.dataset.edit)));
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir este link?"))return;try{await api({action:"delete",id:b.dataset.del},true);await load()}catch(e){setStatus(e.message)}});
+}
+function adminUI(){ $("loginBtn").classList.toggle("hidden",!!credentials);$("logoutBtn").classList.toggle("hidden",!credentials);$("addBtn").classList.toggle("hidden",!credentials);render()}
+$("loginBtn").onclick=()=>$("loginDialog").showModal();$("cancelLogin").onclick=()=>$("loginDialog").close();
+$("loginForm").onsubmit=async e=>{e.preventDefault();const c={username:$("adminUser").value.trim(),password:$("adminPass").value};try{await api({action:"check"},true,c);credentials=c;sessionStorage.setItem("necro_admin",JSON.stringify(c));$("loginDialog").close();$("loginStatus").textContent="";adminUI();setStatus("Modo administrador ativado.")}catch(err){$("loginStatus").textContent=err.message}};
+$("logoutBtn").onclick=()=>{credentials=null;sessionStorage.removeItem("necro_admin");adminUI();setStatus("Sessão encerrada.")};
+function openEdit(x){editingId=x?.id||null;$("editTitle").textContent=x?"Editar link":"Adicionar link";$("linkName").value=x?.name||"";$("linkUrl").value=x?.url||"";$("linkCategory").value=x?.category||"Jogos para PC";$("linkDescription").value=x?.description||"";$("editDialog").showModal()}
+$("addBtn").onclick=()=>openEdit();$("cancelEdit").onclick=()=>$("editDialog").close();
+$("editForm").onsubmit=async e=>{e.preventDefault();const url=$("linkUrl").value.trim();if(!/^https?:\/\//i.test(url)){ $("editStatus").textContent="Use uma URL começando com https:// ou http://";return}
+const item={id:editingId,name:$("linkName").value.trim(),url,category:$("linkCategory").value,description:$("linkDescription").value.trim()};
+try{await api({action:editingId?"update":"create",link:item},true);$("editDialog").close();await load()}catch(err){$("editStatus").textContent=err.message}};
+$("search").oninput=render;$("refreshBtn").onclick=load;
+try{const saved=sessionStorage.getItem("necro_admin");if(saved)credentials=JSON.parse(saved)}catch{}
+adminUI();load();
+</script></body></html>
